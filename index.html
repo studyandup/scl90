@@ -1,0 +1,589 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#2a7f8f">
+<title>SCL-90 症状自评量表 · 心理健康筛查</title>
+<meta property="og:title" content="SCL-90 症状自评量表 · 心理健康筛查">
+<meta property="og:description" content="90 项症状自评，10 个因子维度，10-15 分钟。结果仅供筛查参考，不构成诊断。">
+<link rel="icon" href="data:image/svg+xml,<svg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 100 100'><text y='.9em' font-size='90'>🩺</text></svg>">
+<!-- SCL-90 症状自评量表 · 单页应用 · 纯前端本地计分 · 不收集任何个人信息 -->
+<style>
+*{margin:0;padding:0;box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{-webkit-text-size-adjust:100%}
+body{font-family:-apple-system,"PingFang SC","Hiragino Sans GB","Microsoft YaHei",sans-serif;
+     background:linear-gradient(165deg,#f2fbfc 0%,#eef6fb 55%,#f4f1fd 100%);
+     color:#2e3a42;min-height:100vh;min-height:100dvh}
+.wrap{max-width:560px;margin:0 auto;padding:28px 18px 60px}
+.screen{animation:fade .4s ease}
+[hidden]{display:none!important}
+@keyframes fade{from{opacity:0;transform:translateY(12px)}to{opacity:1;transform:none}}
+.card{background:#fff;border:1px solid #e4eef2;border-radius:20px;padding:26px 22px;
+      box-shadow:0 10px 30px rgba(42,127,143,.09)}
+
+/* ---------- 首页 ---------- */
+.brand{display:flex;align-items:center;gap:10px;justify-content:center;margin-bottom:16px}
+.brand-badge{width:48px;height:48px;border-radius:15px;
+  background:linear-gradient(135deg,#2a7f8f,#3ec7ff);display:flex;align-items:center;
+  justify-content:center;font-size:24px;box-shadow:0 6px 18px rgba(42,127,143,.35)}
+h1{font-size:24px;line-height:1.45;text-align:center;font-weight:800;letter-spacing:.5px}
+h1 .accent{background:linear-gradient(135deg,#2a7f8f,#7c5cff);
+  -webkit-background-clip:text;background-clip:text;color:transparent}
+.sub{margin-top:12px;color:#7b8a94;font-size:13.5px;line-height:1.85;text-align:center}
+.meta-row{display:flex;gap:8px;justify-content:center;flex-wrap:wrap;margin-top:18px}
+.badge{font-size:11.5px;padding:6px 12px;border-radius:99px;background:#f4fafb;
+  color:#5b7b86;border:1px solid #dceef2;font-weight:600}
+.factors-preview{margin-top:20px;background:#f7fbfc;border:1px solid #e4eef2;
+  border-radius:14px;padding:16px}
+.factors-preview h3{font-size:12px;letter-spacing:1.5px;color:#2a7f8f;font-weight:800;margin-bottom:12px}
+.fp-grid{display:grid;grid-template-columns:1fr 1fr;gap:7px}
+.fp-item{font-size:12.5px;color:#5b7b86;display:flex;align-items:center;gap:6px}
+.fp-item::before{content:'';width:5px;height:5px;border-radius:50%;background:#7fc4d4;flex-shrink:0}
+.start-btn{display:block;width:100%;margin-top:22px;border:none;border-radius:16px;
+  padding:18px;font-size:17px;font-weight:800;cursor:pointer;font-family:inherit;color:#fff;
+  background:linear-gradient(135deg,#2a7f8f,#3ec7ff);box-shadow:0 10px 26px rgba(42,127,143,.32);
+  transition:.16s}
+.start-btn:active{transform:scale(.975)}
+.disclaim{margin-top:20px;text-align:center;font-size:11.5px;color:#9aaab2;line-height:1.9}
+
+/* ---------- 答题 ---------- */
+.topbar{display:flex;align-items:center;justify-content:space-between;margin-bottom:14px;gap:10px}
+.page-tag{font-size:12px;color:#2a7f8f;background:#eaf7fa;padding:6px 12px;
+  border-radius:99px;font-weight:700;white-space:nowrap}
+.exit-mini{width:36px;height:36px;border-radius:50%;background:#fff;border:1.5px solid #e0ebef;
+  color:#93a5ad;font-size:15px;cursor:pointer;font-family:inherit;display:flex;
+  align-items:center;justify-content:center;padding:0;line-height:1;flex-shrink:0}
+.exit-mini:active{transform:scale(.92);background:#f6fafb}
+.progress{height:5px;background:#e2eef2;border-radius:99px;overflow:hidden;margin-bottom:8px}
+.progress i{display:block;height:100%;width:0;border-radius:99px;
+  background:linear-gradient(90deg,#2a7f8f,#7c5cff);transition:width .28s}
+.progress-txt{font-size:11.5px;color:#93a5ad;text-align:right;margin-bottom:18px;font-weight:600}
+
+/* 一题一屏 */
+.qnum{font-size:12px;color:#93a5ad;margin-bottom:14px;font-weight:800;letter-spacing:2px}
+.qtext{font-size:22px;line-height:1.55;font-weight:800;color:#2e3a42;
+  min-height:120px;display:flex;align-items:center}
+
+/* ---- 横向圆点量表（沿用 16 型那版的交互） ---- */
+.lk-row{display:flex;flex-direction:row;align-items:flex-start;justify-content:center;
+  gap:2px;margin-top:34px;padding:0 2px}
+.lk-cell{display:flex;flex-direction:column;align-items:center;gap:9px;background:none;
+  border:none;cursor:pointer;padding:6px 2px;flex:1;max-width:60px;font-family:inherit}
+.lk-dot{width:40px;height:40px;border-radius:50%;display:block;
+  box-shadow:0 2px 7px rgba(0,0,0,.09);transition:transform .15s}
+.lk-txt{font-size:11px;color:#a898b8;line-height:1.3;text-align:center;font-weight:700}
+/* 5 档颜色：左青 → 右红（症状越重越红） */
+.lk-cell.v1 .lk-dot{background:#4fbfa8}
+.lk-cell.v2 .lk-dot{background:#9ad9c9}
+.lk-cell.v3 .lk-dot{background:#e8c25a}
+.lk-cell.v4 .lk-dot{background:#e8934a}
+.lk-cell.v5 .lk-dot{background:#d9534f}
+/* 选中：只有一个动作——圆点变实心 + 轻微放大 */
+.lk-cell.sel .lk-dot{transform:scale(1.12);
+  box-shadow:0 0 0 3px #fff,0 0 0 5.5px rgba(42,127,143,.45)}
+.lk-cell.sel .lk-txt{color:#2e3a42;font-weight:800}
+.lk-cell.v1.sel .lk-txt,.lk-cell.v2.sel .lk-txt{color:#1e8e7a}
+.lk-cell.v3.sel .lk-txt{color:#a8842a}
+.lk-cell.v4.sel .lk-txt,.lk-cell.v5.sel .lk-txt{color:#c0392b}
+/* 两端说明 */
+.lk-lbls{display:flex;justify-content:space-between;align-items:center;gap:12px;
+  margin-top:16px;padding:0 6px;font-size:12px;font-weight:700;color:#1e8e7a}
+.lk-lbls span:last-child{color:#c0392b}
+.lk-lbls .lk-arrow{flex:1;height:2px;background:#dbe7ec;border-radius:1px}
+
+.prev-bottom{display:block;width:100%;margin-top:20px;background:#fff;border:1.5px solid #d5e5ea;
+  color:#5b7b86;font-size:15px;font-weight:700;cursor:pointer;font-family:inherit;padding:14px;
+  border-radius:14px;transition:.15s}
+.prev-bottom:active{transform:scale(.98);background:#f6fafb}
+.prev-bottom:disabled{opacity:.32;cursor:not-allowed}
+
+/* ---------- 结果 ---------- */
+.rhead{border-radius:20px;padding:30px 20px 26px;color:#fff;text-align:center;
+  position:relative;overflow:hidden}
+.rhead::after{content:'';position:absolute;inset:0;
+  background:radial-gradient(circle at 80% 8%,rgba(255,255,255,.22),transparent 52%)}
+.rh-lv{font-size:13px;font-weight:800;letter-spacing:4px;opacity:.95;position:relative}
+.rh-score{font-size:52px;font-weight:800;margin-top:4px;line-height:1.05;
+  text-shadow:0 2px 14px rgba(0,0,0,.18);position:relative}
+.rh-score small{font-size:15px;font-weight:700;opacity:.85;margin-left:4px}
+.rh-sub{margin-top:8px;font-size:12.5px;opacity:.92;position:relative}
+.rh-stats{display:flex;margin-top:20px;position:relative;
+  background:rgba(255,255,255,.16);border-radius:14px;overflow:hidden}
+.rh-stat{flex:1;padding:13px 6px;text-align:center}
+.rh-stat+.rh-stat{border-left:1px solid rgba(255,255,255,.2)}
+.rh-stat b{display:block;font-size:19px;font-weight:800;line-height:1.2}
+.rh-stat span{font-size:10.5px;opacity:.85;display:block;margin-top:3px}
+
+.sect{margin-top:16px;background:#fff;border:1px solid #e4eef2;border-radius:16px;padding:18px}
+.sect h3{font-size:12.5px;letter-spacing:1.5px;margin-bottom:14px;font-weight:800;color:#2a7f8f}
+.sect p{font-size:14px;line-height:1.9;color:#4a5a62}
+
+#radarbox{text-align:center}
+#radarbox svg{max-width:300px;width:100%;height:auto}
+
+.fbar{display:flex;align-items:center;gap:9px;margin-bottom:13px}
+.fbar:last-child{margin-bottom:0}
+.fbar-name{flex-shrink:0;width:78px;font-size:12.5px;font-weight:700;color:#4a5a62}
+.fbar-track{flex:1;height:9px;background:#f0f6f8;border-radius:99px;overflow:hidden}
+.fbar-fill{height:100%;border-radius:99px;transition:width .5s}
+.fbar-val{flex-shrink:0;width:34px;text-align:right;font-size:12.5px;font-weight:800;color:#2e3a42}
+.fbar-tag{flex-shrink:0;width:42px;text-align:center;font-size:10px;font-weight:800;
+  padding:3px 0;border-radius:6px}
+
+.ftable{width:100%;border-collapse:collapse;margin-top:4px}
+.ftable th{font-size:11px;color:#93a5ad;font-weight:700;text-align:right;padding:6px 4px;
+  border-bottom:1px solid #eef4f6}
+.ftable th:first-child{text-align:left}
+.ftable td{font-size:12.5px;padding:8px 4px;text-align:right;border-bottom:1px solid #f5f9fa;
+  color:#4a5a62}
+.ftable td:first-child{text-align:left;font-weight:700;color:#2e3a42}
+.ftable tr:last-child td{border-bottom:none}
+.up{color:#d9534f;font-weight:700}
+.down{color:#2a9d6f;font-weight:700}
+
+.top3{display:flex;flex-direction:column;gap:12px}
+.t3-item{background:#f7fbfc;border:1px solid #e4eef2;border-radius:13px;padding:14px}
+.t3-hd{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:7px}
+.t3-name{font-size:14px;font-weight:800;color:#2e3a42}
+.t3-chip{font-size:10.5px;font-weight:800;padding:3px 9px;border-radius:99px;color:#fff}
+.t3-desc{font-size:12.5px;line-height:1.75;color:#6b7d86}
+
+.warn-box{margin-top:16px;background:#fff8f0;border:1px solid #f5dcc0;border-radius:14px;
+  padding:15px;font-size:12.5px;line-height:1.85;color:#8a6a44}
+.warn-box b{color:#c47a1e}
+
+.btn{display:block;width:100%;border:none;border-radius:15px;padding:16px;font-size:15.5px;
+  font-weight:700;cursor:pointer;margin-top:14px;font-family:inherit;transition:.15s}
+.btn-main{background:linear-gradient(135deg,#2a7f8f,#3ec7ff);color:#fff;
+  box-shadow:0 8px 22px rgba(42,127,143,.3)}
+.btn-ghost{background:#fff;color:#7b8a94;border:1.5px solid #e4eef2}
+.btn:active{transform:scale(.975)}
+#toast{position:fixed;left:50%;bottom:38px;transform:translateX(-50%);background:#2e3a42;
+  color:#fff;font-size:13px;padding:11px 20px;border-radius:99px;
+  box-shadow:0 8px 24px rgba(0,0,0,.18);z-index:9}
+</style>
+</head>
+<body>
+<div class="wrap">
+
+  <!-- ================= 首页 ================= -->
+  <div id="landing" class="screen">
+    <div class="card">
+      <div class="brand"><div class="brand-badge">🩺</div></div>
+      <h1>SCL-90 <span class="accent">症状自评量表</span></h1>
+      <p class="sub">90 个项目，从感觉、情绪、思维、行为到生活习惯，<br>全面评估你最近一周的心理健康状况。</p>
+
+      <div class="meta-row">
+        <span class="badge">90 题</span>
+        <span class="badge">10-15 分钟</span>
+        <span class="badge">10 个维度</span>
+        <span class="badge">本地计分</span>
+      </div>
+
+      <div class="factors-preview">
+        <h3>评估的 10 个维度</h3>
+        <div class="fp-grid">
+          <div class="fp-item">躯体化</div>
+          <div class="fp-item">强迫症状</div>
+          <div class="fp-item">人际关系敏感</div>
+          <div class="fp-item">抑郁</div>
+          <div class="fp-item">焦虑</div>
+          <div class="fp-item">敌对</div>
+          <div class="fp-item">恐怖</div>
+          <div class="fp-item">偏执</div>
+          <div class="fp-item">精神病性</div>
+          <div class="fp-item">睡眠饮食</div>
+        </div>
+      </div>
+
+      <button class="start-btn" onclick="start()">开始测评 →</button>
+
+      <p class="disclaim">
+        📋 请根据<b>最近一周（包括今天）</b>的实际感觉作答，不必反复思考<br>
+        本测评是<b>筛查工具</b>，结果仅供参考，<b>不构成心理诊断或医疗建议</b>
+      </p>
+    </div>
+  </div>
+
+  <!-- ================= 答题（一题一屏） ================= -->
+  <div id="quiz" class="screen" hidden>
+    <div class="topbar">
+      <span class="page-tag" id="pagetag">第 1 / 90 题</span>
+      <button class="exit-mini" onclick="quit()" aria-label="退出">✕</button>
+    </div>
+    <div class="progress"><i id="pbar"></i></div>
+    <div class="progress-txt" id="ptxt">已完成 0 / 90</div>
+    <div class="card" id="qcard"></div>
+    <button class="prev-bottom" id="prevbtn" onclick="prevQ()">◀ 上一题</button>
+  </div>
+
+  <!-- ================= 结果 ================= -->
+  <div id="result" class="screen" hidden></div>
+
+  <div id="toast" hidden>已复制，去发给朋友吧 ✿</div>
+</div>
+
+<script src="scl90.js"></script>
+<script>
+/* ============================================================
+ * SCL-90 页面逻辑
+ * 依赖 scl90.js（提供 QUESTIONS / OPTIONS / calculate / NORMS）
+ * ============================================================ */
+
+var TOTAL = 90;
+var answers = new Array(TOTAL).fill(null);
+var idx = 0;                             // 当前题号（0-based）
+
+/* 从数据集取题目与选项（scl90.js 挂在 SCL90 命名空间下） */
+var QUESTIONS = SCL90.QUESTIONS;
+var OPTIONS   = SCL90.OPTIONS;
+
+function $(id){ return document.getElementById(id); }
+function show(s){
+  ['landing','quiz','result'].forEach(function(x){ $(x).hidden = (x !== s); });
+  window.scrollTo(0,0);
+}
+
+/* ---------------- 开始 ---------------- */
+function start(){
+  answers = new Array(TOTAL).fill(null);
+  idx = 0;
+  renderQ();
+  show('quiz');
+}
+
+function quit(){
+  if (answeredCount() > 0 && !confirm('退出后本次作答不会保存，确定退出吗？')) return;
+  show('landing');
+}
+
+function answeredCount(){
+  return answers.filter(function(a){ return a !== null; }).length;
+}
+
+/* ---------------- 渲染当前这一题 ---------------- */
+function renderQ(){
+  var i = idx;
+  var html = '';
+
+  html += '<div class="qnum">第 ' + (i+1) + ' / ' + TOTAL + ' 题</div>';
+  html += '<div class="qtext">' + QUESTIONS[i] + '</div>';
+
+  // 横向 5 个圆点（沿用 16 型那版交互）
+  html += '<div class="lk-row">';
+  for (var o = 0; o < OPTIONS.length; o++){
+    var v = OPTIONS[o].value;
+    var cls = 'lk-cell v' + v + (answers[i] === v ? ' sel' : '');
+    html += '<button type="button" class="' + cls + '" data-v="' + v +
+            '" onclick="pick(' + v + ')">';
+    html +=   '<span class="lk-dot"></span>';
+    html +=   '<span class="lk-txt">' + OPTIONS[o].label + '</span>';
+    html += '</button>';
+  }
+  html += '</div>';
+
+  // 两端说明
+  html += '<div class="lk-lbls">';
+  html +=   '<span>没有</span><span class="lk-arrow"></span><span>严重</span>';
+  html += '</div>';
+
+  $('qcard').innerHTML = html;
+
+  // 顶部信息
+  $('pagetag').textContent = '第 ' + (i+1) + ' / ' + TOTAL + ' 题';
+  var done = answeredCount();
+  $('pbar').style.width = (done / TOTAL * 100) + '%';
+  $('ptxt').textContent = '已完成 ' + done + ' / ' + TOTAL;
+  $('prevbtn').disabled = (idx === 0);
+}
+
+/* ---------------- 选择：先给点击反馈，再跳到下一题 ---------------- */
+var LOCK_MS = 200;        // 反馈时长（毫秒），这段时间内锁定，防连点跳题
+var locked = false;
+
+function pick(v){
+  if (locked) return;                 // 反馈期间忽略后续点击
+  locked = true;
+
+  answers[idx] = v;
+
+  // ① 立刻标出选中态（只做一件事：圆点变实心放大）
+  var cells = document.querySelectorAll('#qcard .lk-cell');
+  for (var i = 0; i < cells.length; i++){
+    var cell = cells[i];
+    cell.classList.remove('sel');
+    if (parseInt(cell.getAttribute('data-v'), 10) === v){
+      cell.classList.add('sel');
+    }
+  }
+
+  // ② 进度条即时更新，给「已经记下了」的确认感
+  var done = answeredCount();
+  $('pbar').style.width = (done / TOTAL * 100) + '%';
+  $('ptxt').textContent = '已完成 ' + done + ' / ' + TOTAL;
+
+  // ③ 延迟后再切换题目
+  setTimeout(function(){
+    locked = false;
+    advance();
+  }, LOCK_MS);
+}
+
+/* 前进到下一题 / 收尾 */
+function advance(){
+  if (idx < TOTAL - 1){
+    idx++;
+    renderQ();
+    window.scrollTo(0,0);
+  } else {
+    // 最后一题：检查有没有漏答
+    var miss = -1;
+    for (var i = 0; i < TOTAL; i++){
+      if (answers[i] === null){ miss = i; break; }
+    }
+    if (miss >= 0){
+      idx = miss;
+      renderQ();
+      window.scrollTo(0,0);
+      alert('还有题目未作答，已跳转到第 ' + (miss+1) + ' 题。');
+      return;
+    }
+    renderQ();      // 让最后一题的选中态显示出来
+    renderResult();
+  }
+}
+
+/* ---------------- 上一题 ---------------- */
+function prevQ(){
+  if (idx === 0) return;
+  idx--;
+  renderQ();
+  window.scrollTo(0,0);
+}
+
+/* ============================================================
+ * 结果渲染
+ * ============================================================ */
+function renderResult(){
+  var r = SCL90.calculate(answers);
+  var html = '';
+
+  /* ---- 头部：总体水平 ---- */
+  // 用 GSI 判定总体档位
+  var gsi = r.gsi;
+  var lv, c1, c2;
+  if (gsi < 2)      { lv = '总体正常'; c1 = '#2a9d6f'; c2 = '#7bd8be'; }
+  else if (gsi < 3) { lv = '轻度偏高'; c1 = '#e8892b'; c2 = '#f5c26b'; }
+  else if (gsi < 4) { lv = '中度偏高'; c1 = '#e2683c'; c2 = '#f5a623'; }
+  else              { lv = '偏重';     c1 = '#d9534f'; c2 = '#ef8a7b'; }
+
+  html += '<div class="rhead" style="background:linear-gradient(140deg,' + c1 + ',' + c2 + ')">';
+  html +=   '<div class="rh-lv">' + lv + '</div>';
+  html +=   '<div class="rh-score">' + r.gsi.toFixed(2) + '<small>总均分</small></div>';
+  html +=   '<div class="rh-sub">' + (r.positiveScreen ? '筛查结果：阳性，建议进一步关注' : '筛查结果：阴性，未见明显异常') + '</div>';
+  html +=   '<div class="rh-stats">';
+  html +=     '<div class="rh-stat"><b>' + r.total + '</b><span>总分</span></div>';
+  html +=     '<div class="rh-stat"><b>' + r.positiveCount + '</b><span>阳性项目</span></div>';
+  html +=     '<div class="rh-stat"><b>' + r.psi.toFixed(2) + '</b><span>阳性均分</span></div>';
+  html +=   '</div>';
+  html += '</div>';
+
+  /* ---- 筛查说明 ---- */
+  html += '<div class="sect">';
+  html += '<h3>◆ 筛查结论说明</h3>';
+  html += '<p>判读采用国内通行的三重划界标准，<b>任一项达标即视为筛查阳性</b>：</p>';
+  html += '<table class="ftable" style="margin-top:10px">';
+  html += '<tr><th>指标</th><th>你的值</th><th>划界值</th><th>是否达标</th></tr>';
+  html += '<tr><td>总分</td><td>' + r.total + '</td><td>&gt; 160</td><td>' +
+          (r.cutoffHit.byTotal ? '<span class="up">达标</span>' : '未达') + '</td></tr>';
+  html += '<tr><td>阳性项目数</td><td>' + r.positiveCount + '</td><td>&gt; 43</td><td>' +
+          (r.cutoffHit.byPositiveItems ? '<span class="up">达标</span>' : '未达') + '</td></tr>';
+  html += '<tr><td>任一因子分</td><td>最高 ' + r.ranked[0].score.toFixed(2) + '</td><td>≥ 2</td><td>' +
+          (r.cutoffHit.byFactor ? '<span class="up">达标</span>' : '未达') + '</td></tr>';
+  html += '</table>';
+  html += '</div>';
+
+  /* ---- 雷达图 ---- */
+  html += '<div class="sect"><h3>◆ 十维度雷达图</h3><div id="radarbox"></div></div>';
+
+  /* ---- 因子条 ---- */
+  html += '<div class="sect"><h3>◆ 各因子得分（由高到低）</h3>';
+  r.ranked.forEach(function(f){
+    var pct = Math.max(0, Math.min(100, (f.score - 1) / 4 * 100));
+    html += '<div class="fbar">';
+    html +=   '<span class="fbar-name">' + f.name + '</span>';
+    html +=   '<span class="fbar-track"><i class="fbar-fill" style="width:' + pct +
+              '%;background:' + f.severity.color + '"></i></span>';
+    html +=   '<span class="fbar-val">' + f.score.toFixed(2) + '</span>';
+    html +=   '<span class="fbar-tag" style="background:' + f.severity.color +
+              '1f;color:' + f.severity.color + '">' + f.severity.label.replace('范围','') + '</span>';
+    html += '</div>';
+  });
+  html += '</div>';
+
+  /* ---- 与常模对比 ---- */
+  html += '<div class="sect"><h3>◆ 与全国成人常模对比</h3>';
+  html += '<p style="font-size:12.5px;color:#7b8a94;margin-bottom:10px">' +
+          '常模：金华等 1986 年全国成人（n=1388）</p>';
+  html += '<table class="ftable">';
+  html += '<tr><th>因子</th><th>你的分</th><th>常模</th><th>差值</th></tr>';
+  r.ranked.forEach(function(f){
+    var n = f.vsNorm;
+    var d = n.diff;
+    html += '<tr><td>' + f.name + '</td><td>' + f.score.toFixed(2) + '</td><td>' +
+            n.normMean.toFixed(2) + '</td><td class="' + (d > 0 ? 'up' : 'down') + '">' +
+            (d > 0 ? '+' : '') + d.toFixed(2) + '</td></tr>';
+  });
+  html += '</table></div>';
+
+  /* ---- 主要关注领域 ---- */
+  var concern = r.ranked.filter(function(f){ return f.score >= 2; }).slice(0, 3);
+  if (concern.length === 0) concern = r.ranked.slice(0, 3);
+  html += '<div class="sect"><h3>◆ 最值得关注的方面</h3><div class="top3">';
+  concern.forEach(function(f){
+    html += '<div class="t3-item">';
+    html +=   '<div class="t3-hd"><span class="t3-name">' + f.name + '</span>';
+    html +=   '<span class="t3-chip" style="background:' + f.severity.color + '">' +
+              f.score.toFixed(2) + ' · ' + f.severity.label + '</span></div>';
+    html +=   '<div class="t3-desc">' + SCL90.FACTORS[f.code].desc + '</div>';
+    html += '</div>';
+  });
+  html += '</div></div>';
+
+  /* ---- 建议 ---- */
+  html += '<div class="sect"><h3>◆ 接下来可以做什么</h3>';
+  if (r.positiveScreen){
+    html += '<p>你的筛查结果为<b>阳性</b>，意味着在部分维度上的自评症状较为明显。' +
+            '这不等于「有病」，SCL-90 只是筛查工具，需要专业访谈才能判断。</p>' +
+            '<p style="margin-top:10px">建议：<br>' +
+            '① 如果这些困扰已持续两周以上，或影响到工作、睡眠、人际，' +
+            '建议去正规医院<b>精神科或心理科</b>做一次专业评估；<br>' +
+            '② 可以先把这份结果保存下来，就诊时给医生看，能帮助沟通；<br>' +
+            '③ 如果出现伤害自己的想法，请立即联系当地心理援助热线或身边可信任的人。</p>';
+  } else {
+    html += '<p>你的筛查结果为<b>阴性</b>，各项指标均在常规范围内，' +
+            '说明最近一周的整体状态比较平稳。</p>' +
+            '<p style="margin-top:10px">建议：保持现在的作息和社交节奏。' +
+            '如果之后状态有变化，可以隔一段时间再测一次，观察趋势比单次结果更有意义。</p>';
+  }
+  html += '</div>';
+
+  /* ---- 免责 ---- */
+  html += '<div class="warn-box">';
+  html += '<b>⚠️ 重要说明</b><br>';
+  html += '本测评为<b>筛查工具</b>，结果反映的是你最近一周的自我报告，' +
+          '<b>不构成心理诊断、医疗建议或用药依据</b>。' +
+          'SCL-90 的原始文献明确指出不宜据此作出诊断。' +
+          '如果你的困扰持续存在，请务必寻求精神科或心理科专业人员的帮助。';
+  html += '</div>';
+
+  /* ---- 按钮 ---- */
+  html += '<button class="btn btn-main" onclick="copyResult()">复制结果文案 📋</button>';
+  html += '<button class="btn btn-ghost" onclick="start()">重新测评 ↺</button>';
+
+  $('result').innerHTML = html;
+  show('result');
+  drawRadar(r);
+}
+
+/* ---------------- 雷达图 ---------------- */
+function drawRadar(r){
+  var codes = Object.keys(SCL90.FACTORS);   // 10 个
+  var cx = 150, cy = 148, R = 92;
+  var n = codes.length;
+
+  function pt(i, radius){
+    var ang = (-90 + i * 360 / n) * Math.PI / 180;
+    return [cx + radius * Math.cos(ang), cy + radius * Math.sin(ang)];
+  }
+
+  var s = '<svg viewBox="0 0 300 300" xmlns="http://www.w3.org/2000/svg">';
+
+  // 网格（4 圈）
+  [0.25, 0.5, 0.75, 1].forEach(function(g){
+    var d = '';
+    for (var i = 0; i < n; i++){
+      var p = pt(i, R * g);
+      d += (i === 0 ? 'M' : 'L') + p[0].toFixed(1) + ' ' + p[1].toFixed(1);
+    }
+    s += '<path d="' + d + 'Z" fill="none" stroke="#e8f1f4" stroke-width="1"/>';
+  });
+
+  // 轴线
+  for (var i = 0; i < n; i++){
+    var p = pt(i, R);
+    s += '<line x1="' + cx + '" y1="' + cy + '" x2="' + p[0].toFixed(1) +
+         '" y2="' + p[1].toFixed(1) + '" stroke="#eef5f7" stroke-width="1"/>';
+  }
+
+  // 数据多边形
+  var d2 = '';
+  for (var j = 0; j < n; j++){
+    var f = r.factorScores[codes[j]];
+    var ratio = Math.max(0, Math.min(1, (f.score - 1) / 4));
+    var q = pt(j, R * ratio);
+    d2 += (j === 0 ? 'M' : 'L') + q[0].toFixed(1) + ' ' + q[1].toFixed(1);
+  }
+  s += '<path d="' + d2 + 'Z" fill="rgba(42,127,143,.22)" stroke="#2a7f8f" stroke-width="2" ' +
+       'stroke-linejoin="round"/>';
+
+  // 数据点
+  for (var k = 0; k < n; k++){
+    var fk = r.factorScores[codes[k]];
+    var rk = Math.max(0, Math.min(1, (fk.score - 1) / 4));
+    var pk = pt(k, R * rk);
+    s += '<circle cx="' + pk[0].toFixed(1) + '" cy="' + pk[1].toFixed(1) +
+         '" r="3.2" fill="' + fk.severity.color + '"/>';
+  }
+
+  // 轴标签
+  for (var m = 0; m < n; m++){
+    var lp = pt(m, R + 22);
+    var anchor = 'middle';
+    if (lp[0] > cx + 6) anchor = 'start';
+    else if (lp[0] < cx - 6) anchor = 'end';
+    s += '<text x="' + lp[0].toFixed(1) + '" y="' + (lp[1] + 4).toFixed(1) +
+         '" font-size="10.5" fill="#6b7d86" text-anchor="' + anchor +
+         '" font-weight="700">' + SCL90.FACTORS[codes[m]].short + '</text>';
+  }
+
+  s += '</svg>';
+  $('radarbox').innerHTML = s;
+}
+
+/* ---------------- 复制结果 ---------------- */
+function copyResult(){
+  var r = SCL90.calculate(answers);
+  var lines = [];
+  lines.push('【SCL-90 症状自评结果】');
+  lines.push('总均分：' + r.gsi.toFixed(2) + '（' + (r.positiveScreen ? '筛查阳性' : '筛查阴性') + '）');
+  lines.push('总分：' + r.total + ' / 阳性项目：' + r.positiveCount);
+  lines.push('');
+  lines.push('各因子得分：');
+  r.ranked.forEach(function(f){
+    lines.push('· ' + f.name + ' ' + f.score.toFixed(2) + '（' + f.severity.label + '）');
+  });
+  lines.push('');
+  lines.push('※ 筛查参考，不构成诊断');
+
+  var txt = lines.join('\n');
+  if (navigator.clipboard && navigator.clipboard.writeText){
+    navigator.clipboard.writeText(txt).then(done, fallback);
+  } else { fallback(); }
+
+  function fallback(){
+    var ta = document.createElement('textarea');
+    ta.value = txt; document.body.appendChild(ta); ta.select();
+    try { document.execCommand('copy'); } catch(e){}
+    ta.remove(); done();
+  }
+  function done(){
+    var t = $('toast');
+    t.hidden = false;
+    setTimeout(function(){ t.hidden = true; }, 2200);
+  }
+}
+</script>
+</body>
+</html>
